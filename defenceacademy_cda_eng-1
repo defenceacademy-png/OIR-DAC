@@ -1,0 +1,654 @@
+One-file web app (copy-paste code)
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Defence Academy Coimbatore — CDS English Chapter-wise Test (100 MCQs)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --brand-bg: #0b1e3d;
+    --brand-accent: #e0b100;
+    --brand-light: #f5f7fb;
+    --text: #1b1b1b;
+  }
+  body { font-family: Segoe UI, Arial, sans-serif; margin:0; background:var(--brand-light); color:var(--text); }
+  header { background:var(--brand-bg); color:#fff; padding:16px; }
+  header .wrap { max-width:980px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; }
+  header .title { font-size:20px; font-weight:700; letter-spacing:0.3px; }
+  header .subtitle { font-size:12px; opacity:0.9; }
+  .badge { background:var(--brand-accent); color:#000; padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px; }
+  main { max-width:980px; margin:20px auto; background:#fff; border-radius:8px; box-shadow:0 6px 16px rgba(0,0,0,0.08); }
+  .section { padding:20px; border-bottom:1px solid #eee; }
+  h2 { margin:0 0 8px 0; font-size:18px; }
+  .grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  input[type="text"], input[type="email"], input[type="tel"] {
+    width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px;
+  }
+  .btn { background:var(--brand-bg); color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; font-size:14px; }
+  .btn.secondary { background:#fff; color:var(--brand-bg); border:1px solid var(--brand-bg); }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .question { margin:14px 0; padding:12px; border:1px solid #eee; border-radius:8px; }
+  .qhead { font-weight:600; margin-bottom:8px; }
+  .options label { display:block; margin:4px 0; cursor:pointer; }
+  .chapter-title { margin-top:22px; font-size:16px; font-weight:700; color:var(--brand-bg); }
+  .flex { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .note { font-size:12px; color:#555; }
+  .result-summary { padding:14px; background:#faf7e9; border:1px solid #f0e5b6; border-radius:8px; margin-top:10px; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; }
+  th, td { border:1px solid #ddd; padding:8px; }
+  th { background:#f6f6f6; text-align:left; }
+  footer { text-align:center; padding:16px; color:#666; font-size:12px; }
+  /* Certificate */
+  #certificate { display:none; padding:30px; }
+  .cert-card { border:3px solid var(--brand-accent); border-radius:12px; padding:24px; background:#fff; }
+  .cert-header { text-align:center; margin-bottom:14px; }
+  .cert-header h3 { margin:8px 0 0; font-size:20px; }
+  .cert-body { margin-top:14px; }
+  .cert-row { display:flex; justify-content:space-between; border-bottom:1px dashed #ddd; padding:8px 0; }
+  .cert-row b { color:#333; }
+  .cert-footer { margin-top:16px; text-align:center; font-size:12px; color:#666; }
+  .print-row { margin-top:14px; display:flex; gap:10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <div class="title">Defence Academy Coimbatore</div>
+      <div class="subtitle">CDS English Chapter-wise Test • Official Practice</div>
+    </div>
+    <div class="badge">CDS Pattern: +3 / −1 / 0</div>
+  </div>
+</header>
+
+<main>
+  <!-- Candidate details -->
+  <div class="section" id="candidate-section">
+    <h2>Candidate details</h2>
+    <div class="grid-2">
+      <div>
+        <label><b>Full name</b></label>
+        <input type="text" id="candName" placeholder="Enter your full name" />
+      </div>
+      <div>
+        <label><b>Phone</b></label>
+        <input type="tel" id="candPhone" placeholder="Enter phone number" />
+      </div>
+      <div>
+        <label><b>Email</b></label>
+        <input type="email" id="candEmail" placeholder="Enter email" />
+      </div>
+      <div>
+        <label><b>City/Branch</b></label>
+        <input type="text" id="candBranch" placeholder="e.g., Coimbatore North" />
+      </div>
+    </div>
+    <div class="flex" style="margin-top:12px;">
+      <button class="btn" id="startBtn">Start test</button>
+      <span class="note">Your details will appear on the final score report and certificate.</span>
+    </div>
+  </div>
+
+  <!-- Test container -->
+  <div class="section" id="test-section" style="display:none;">
+    <h2>CDS English Test — 100 MCQs</h2>
+    <div class="note">Chapters: Spotting Errors, Sentence Improvement, Ordering Sentences, Fill in the Blanks, Synonyms, Antonyms, Idioms & Phrases, Comprehension, Cloze Test, Voice & Speech.</div>
+    <div id="quiz"></div>
+    <div class="flex" style="margin-top:14px;">
+      <button class="btn" id="submitBtn">Submit test</button>
+      <button class="btn secondary" id="reviewBtn">Review unanswered</button>
+      <span class="note">Answers and explanations are shown only after submission.</span>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="section" id="results-section" style="display:none;">
+    <h2>Results</h2>
+    <div id="summary" class="result-summary"></div>
+    <div id="chapterBreakdown"></div>
+    <div class="flex" style="margin-top:12px;">
+      <button class="btn" id="downloadCsvBtn">Download CSV</button>
+      <button class="btn" id="showCertBtn">Generate certificate</button>
+    </div>
+
+    <h2 style="margin-top:20px;">Answer review</h2>
+    <div id="reviewTabs"></div>
+  </div>
+
+  <!-- Certificate -->
+  <div class="section" id="certificate">
+    <div class="cert-card">
+      <div class="cert-header">
+        <div class="badge">Defence Academy Coimbatore</div>
+        <h3>Certificate of Completion</h3>
+        <div style="font-size:12px;">CDS English Chapter-wise Practice Test</div>
+      </div>
+      <div class="cert-body">
+        <div class="cert-row"><span><b>Candidate:</b></span><span id="certName"></span></div>
+        <div class="cert-row"><span><b>Email:</b></span><span id="certEmail"></span></div>
+        <div class="cert-row"><span><b>Phone:</b></span><span id="certPhone"></span></div>
+        <div class="cert-row"><span><b>Branch:</b></span><span id="certBranch"></span></div>
+        <div class="cert-row"><span><b>Date:</b></span><span id="certDate"></span></div>
+        <div class="cert-row"><span><b>Total score (CDS pattern):</b></span><span id="certScore"></span></div>
+        <div class="cert-row"><span><b>Correct / Wrong / Unanswered:</b></span><span id="certCwu"></span></div>
+      </div>
+      <div class="cert-footer">Issued by Defence Academy Coimbatore • Practice & Perseverance lead to success</div>
+      <div class="print-row">
+        <button class="btn" id="printCertBtn">Print certificate</button>
+        <button class="btn secondary" id="hideCertBtn">Back to results</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>© Defence Academy Coimbatore • For educational practice purposes</footer>
+
+<script>
+/* Configuration */
+const APP_TITLE = "Defence Academy Coimbatore — CDS English";
+const CORRECT_MARK = 3;
+const WRONG_MARK = -1;
+const UNANSWERED_MARK = 0;
+
+/* Question bank: 10 chapters x 10 questions (100 total)
+   Each: { chapter, q, options:[], answer, explain }
+   Reused and adapted from the earlier set.
+*/
+const QUESTION_BANK = {
+  "Spotting Errors": [
+    { q:"Identify the part with error: He do not know where has she gone.",
+      options:["He do not know","where","has she gone","No error"], answer:0,
+      explain:"Use 'does not': He does not know where she has gone." },
+    { q:"Identify the error: Each of the boys have submitted their forms.",
+      options:["Each of the boys","have submitted","their forms","No error"], answer:1,
+      explain:"Singular verb with 'Each': 'has submitted'." },
+    { q:"Spot the error: Neither the captain nor the players was ready.",
+      options:["Neither the captain","nor the players","was ready","No error"], answer:2,
+      explain:"Verb agrees with nearest subject: 'were ready'." },
+    { q:"Find the error: She is senior than me by two years.",
+      options:["She is","senior than","me by two years","No error"], answer:1,
+      explain:"Use 'senior to': 'She is senior to me by two years'." },
+    { q:"Spot the error: The news are encouraging.",
+      options:["The news","are","encouraging","No error"], answer:1,
+      explain:"'News' is singular: 'is encouraging'." },
+    { q:"Identify the error: He is good in mathematics.",
+      options:["He is","good in","mathematics","No error"], answer:1,
+      explain:"Use 'good at': 'good at mathematics'." },
+    { q:"Spot the error: Scarcely had he reached when the meeting began.",
+      options:["Scarcely had he","reached","when the meeting began","No error"], answer:2,
+      explain:"Standard pairing: 'No sooner had he reached than the meeting began'." },
+    { q:"Find the error: She told that she will come tomorrow.",
+      options:["She told","that she will","come tomorrow","No error"], answer:0,
+      explain:"Use 'said': 'She said that she would come the next day'." },
+    { q:"Spot the error: The committee are divided in their opinions.",
+      options:["The committee","are divided","in their opinions","No error"], answer:1,
+      explain:"Use singular 'is' for committee as a whole (context dependent)." },
+    { q:"Identify the error: He is one of those boys who studies hard.",
+      options:["He is one of those boys","who","studies hard","No error"], answer:2,
+      explain:"Relative clause refers to 'boys': use 'who study hard'." },
+  ],
+  "Sentence Improvement": [
+    { q:"Choose the best improvement: He did not knew the answer.",
+      options:["did not knew","does not know","did not know","has not knew"], answer:2,
+      explain:"After 'did not', use base form 'know'." },
+    { q:"She is more smarter than her sister.",
+      options:["more smarter","smart","smarter","more smart"], answer:2,
+      explain:"Avoid double comparative: 'smarter'." },
+    { q:"The train has already left before we reached.",
+      options:["has already left","had already left","left already","was already leaving"], answer:1,
+      explain:"Past perfect before past: 'had already left'." },
+    { q:"I look forward to meet you soon.",
+      options:["to meet","to meeting","for meeting","meeting you soon"], answer:1,
+      explain:"'Look forward to' takes gerund." },
+    { q:"He is enough tall to reach the shelf.",
+      options:["enough tall","tall enough","tall sufficiently","sufficient tall"], answer:1,
+      explain:"Use 'tall enough'." },
+    { q:"Hardly had he entered than the phone rang.",
+      options:["Hardly had he entered than","Hardly had he entered when","No sooner had he entered than","He entered and then"], answer:2,
+      explain:"Correct correlative: 'No sooner...than'." },
+    { q:"The sceneries of Kashmir are beautiful.",
+      options:["sceneries","scenery","scene","scenes"], answer:1,
+      explain:"'Scenery' is uncountable." },
+    { q:"He suggested me to take rest.",
+      options:["suggested me to","suggested that I","advised me for","suggestion to me"], answer:1,
+      explain:"Use 'suggested that I take rest'." },
+    { q:"She is junior than me in service.",
+      options:["junior than","junior to me","younger than me","junior of me"], answer:1,
+      explain:"Use 'junior to'." },
+    { q:"He prefers tea than coffee.",
+      options:["prefers tea than","prefers tea to","likes tea than","prefer tea over"], answer:1,
+      explain:"Use 'prefer X to Y'." },
+  ],
+  "Ordering Sentences": [
+    { q:"P: He trained daily. Q: He won the race. R: He set a goal. S: He remained determined.",
+      options:["RQSP","PRSQ","RPSQ","SPQR"], answer:2,
+      explain:"R → P → S → Q." },
+    { q:"P: It began to rain. Q: We took shelter. R: The sky grew dark. S: We resumed our journey.",
+      options:["RPQS","PRQS","RPSQ","QRSP"], answer:0,
+      explain:"R → P → Q → S." },
+    { q:"P: The exam was tough. Q: She stayed calm. R: She managed time well. S: She scored high.",
+      options:["PRQS","QPRS","QRPS","RQPS"], answer:2,
+      explain:"Q → R → P → S." },
+    { q:"P: He researched thoroughly. Q: He wrote the report. R: He identified the problem. S: He presented findings.",
+      options:["RPSQ","PRQS","RPQS","RQPS"], answer:2,
+      explain:"R → P → Q → S." },
+    { q:"P: They planned the trip. Q: They packed bags. R: They booked tickets. S: They enjoyed sightseeing.",
+      options:["PRQS","RPQS","PRSQ","RPSQ"], answer:3,
+      explain:"R → P → Q → S." },
+    { q:"P: The alarm rang. Q: He woke up. R: He brushed his teeth. S: He left for work.",
+      options:["PQRS","QPRS","PRQS","RPSQ"], answer:0,
+      explain:"P → Q → R → S." },
+    { q:"P: The teacher asked a question. Q: Students thought. R: One answered. S: The teacher appreciated.",
+      options:["PQRS","PRQS","QPRS","PSRQ"], answer:0,
+      explain:"P → Q → R → S." },
+    { q:"P: The plane took off. Q: It reached cruising altitude. R: Passengers relaxed. S: Drinks were served.",
+      options:["PQRS","PRSQ","PSRQ","QPRS"], answer:0,
+      explain:"P → Q → R → S." },
+    { q:"P: He registered online. Q: He got confirmation. R: He attended orientation. S: He began classes.",
+      options:["PQRS","QPRS","PRQS","PSQR"], answer:0,
+      explain:"P → Q → R → S." },
+    { q:"P: She practiced daily. Q: She improved accuracy. R: She tackled mock tests. S: She cleared the exam.",
+      options:["PQRS","PRQS","QPRS","RPSQ"], answer:1,
+      explain:"P → R → Q → S." },
+  ],
+  "Fill in the Blanks": [
+    { q:"He is not only intelligent ___ also hardworking.",
+      options:["and","but","as","nor"], answer:1, explain:"'not only... but also'." },
+    { q:"She insisted ___ attending the meeting.",
+      options:["on","to","for","at"], answer:0, explain:"'Insist on' + gerund." },
+    { q:"He took ___ the challenge bravely.",
+      options:["on","up","over","in"], answer:1, explain:"'Take up' a challenge." },
+    { q:"I will look ___ the matter.",
+      options:["up","into","after","for"], answer:1, explain:"'Look into' = investigate." },
+    { q:"She is endowed ___ many talents.",
+      options:["with","by","of","for"], answer:0, explain:"'Endowed with'." },
+    { q:"He fell ___ bad company.",
+      options:["in","into","on","with"], answer:1, explain:"'Fall into' bad company." },
+    { q:"This rule applies ___ everyone.",
+      options:["for","to","on","with"], answer:1, explain:"'Apply to' someone." },
+    { q:"She is adept ___ solving puzzles.",
+      options:["in","at","on","to"], answer:1, explain:"'Adept at'." },
+    { q:"We must abide ___ the law.",
+      options:["with","to","by","on"], answer:2, explain:"'Abide by'." },
+    { q:"He is capable ___ great things.",
+      options:["of","for","to","with"], answer:0, explain:"'Capable of'." },
+  ],
+  "Synonyms": [
+    { q:"Select the synonym of 'Abate'.",
+      options:["Increase","Lessen","Provoke","Intensify"], answer:1, explain:"'Abate' = lessen." },
+    { q:"Synonym of 'Candid'.",
+      options:["Sly","Frank","Vague","Ephemeral"], answer:1, explain:"'Candid' = frank." },
+    { q:"Synonym of 'Futile'.",
+      options:["Fruitful","Pointless","Robust","Tangible"], answer:1, explain:"'Futile' = pointless." },
+    { q:"Synonym of 'Lucid'.",
+      options:["Clear","Cloudy","Opaque","Hazy"], answer:0, explain:"'Lucid' = clear." },
+    { q:"Synonym of 'Obstinate'.",
+      options:["Stubborn","Flexible","Yielding","Docile"], answer:0, explain:"'Obstinate' = stubborn." },
+    { q:"Synonym of 'Prudent'.",
+      options:["Reckless","Carefree","Wise","Imprudent"], answer:2, explain:"'Prudent' = wise." },
+    { q:"Synonym of 'Spurious'.",
+      options:["Genuine","Counterfeit","Authentic","Valid"], answer:1, explain:"'Spurious' = counterfeit." },
+    { q:"Synonym of 'Voracious'.",
+      options:["Greedy","Modest","Satiated","Timid"], answer:0, explain:"'Voracious' = greedy." },
+    { q:"Synonym of 'Alleviate'.",
+      options:["Worsen","Soften","Relieve","Aggravate"], answer:2, explain:"'Alleviate' = relieve." },
+    { q:"Synonym of 'Eminent'.",
+      options:["Obscure","Famous","Insignificant","Hidden"], answer:1, explain:"'Eminent' = famous." },
+  ],
+  "Antonyms": [
+    { q:"Antonym of 'Scarce'.",
+      options:["Rare","Plentiful","Meagre","Sparse"], answer:1, explain:"Opposite of 'scarce' is 'plentiful'." },
+    { q:"Antonym of 'Benevolent'.",
+      options:["Kind","Malevolent","Generous","Charitable"], answer:1, explain:"'Malevolent' opposite of 'benevolent'." },
+    { q:"Antonym of 'Transient'.",
+      options:["Permanent","Passing","Brief","Evanescent"], answer:0, explain:"Opposite is 'permanent'." },
+    { q:"Antonym of 'Diligent'.",
+      options:["Industrious","Lazy","Attentive","Careful"], answer:1, explain:"Opposite is 'lazy'." },
+    { q:"Antonym of 'Affluent'.",
+      options:["Wealthy","Prosperous","Poor","Luxury"], answer:2, explain:"Opposite is 'poor'." },
+    { q:"Antonym of 'Harmony'.",
+      options:["Concord","Accord","Discord","Unity"], answer:2, explain:"Opposite is 'discord'." },
+    { q:"Antonym of 'Expand'.",
+      options:["Grow","Contract","Enlarge","Increase"], answer:1, explain:"Opposite is 'contract'." },
+    { q:"Antonym of 'Vivid'.",
+      options:["Bright","Lively","Dull","Graphic"], answer:2, explain:"Opposite is 'dull'." },
+    { q:"Antonym of 'Pristine'.",
+      options:["Pure","Contaminated","Untouched","Fresh"], answer:1, explain:"Opposite is 'contaminated'." },
+    { q:"Antonym of 'Ascend'.",
+      options:["Climb","Rise","Descend","Mount"], answer:2, explain:"Opposite is 'descend'." },
+  ],
+  "Idioms & Phrases": [
+    { q:"Meaning of 'Hit the nail on the head'.",
+      options:["To be violent","To be precise","To miss the point","To be confused"], answer:1, explain:"Exactly right." },
+    { q:"'Burn the midnight oil'.",
+      options:["Waste time","Work late into the night","Sleep early","Celebrate"], answer:1, explain:"Study/work late." },
+    { q:"'A blessing in disguise'.",
+      options:["Hidden danger","Unexpected benefit","Obvious reward","Open secret"], answer:1, explain:"Good thing that seemed bad." },
+    { q:"'Once in a blue moon'.",
+      options:["Very often","Rarely","Always","Sometimes"], answer:1, explain:"Rarely." },
+    { q:"'Let the cat out of the bag'.",
+      options:["Hide a secret","Reveal a secret","Adopt a pet","Confuse people"], answer:1, explain:"Reveal secret." },
+    { q:"'On cloud nine'.",
+      options:["Very angry","Very happy","Very sad","Very tired"], answer:1, explain:"Extremely happy." },
+    { q:"'Pull someone’s leg'.",
+      options:["To trip someone","To tease/joke","To help someone","To hurt someone"], answer:1, explain:"Tease playfully." },
+    { q:"'Spill the beans'.",
+      options:["Waste food","Reveal information","Cook properly","Lie"], answer:1, explain:"Reveal info." },
+    { q:"'Under the weather'.",
+      options:["Feeling ill","Sunny day","Angry","Relaxed"], answer:0, explain:"Feeling ill." },
+    { q:"'Cut to the chase'.",
+      options:["Ignore details","Start with the main point","Delay decision","End the story"], answer:1, explain:"Get to main point." },
+  ],
+  "Comprehension": [
+    { q:"Routine builds habits; habits reduce effort and improve performance. Routines mainly help by ___",
+      options:["Increasing stress","Reducing decision fatigue","Limiting creativity","Wasting time"], answer:1, explain:"Conserve mental energy." },
+    { q:"Mock tests help identify strengths and weaknesses. Primary purpose is ___",
+      options:["Predict final marks","Replace study","Diagnose preparation gaps","Increase anxiety"], answer:2, explain:"Diagnose gaps." },
+    { q:"Language proficiency grows through consistent practice. Improvement is due to ___",
+      options:["Occasional reading","Consistent practice","Memorizing answers","Avoiding feedback"], answer:1, explain:"Regular practice." },
+    { q:"Time management involves prioritizing tasks and avoiding distractions. A key element is ___",
+      options:["Doing everything at once","Prioritization","Ignoring deadlines","Constant multitasking"], answer:1, explain:"Prioritization." },
+    { q:"Feedback helps correct errors and reinforces learning. Feedback should be ___",
+      options:["Ignored","Delayed indefinitely","Specific and timely","Harsh and punitive"], answer:2, explain:"Specific & timely." },
+    { q:"Vocabulary expands via reading diverse materials. Best strategy is ___",
+      options:["Read one genre","Avoid new words","Read widely and note words","Only use dictionary"], answer:2, explain:"Read widely + note." },
+    { q:"Confidence grows through preparation and practice. Confidence is mainly a result of ___",
+      options:["Luck","Preparation","Overconfidence","Avoiding tests"], answer:1, explain:"Preparation." },
+    { q:"Peer discussion clarifies doubts and offers perspectives. It helps by ___",
+      options:["Creating confusion","Encouraging isolation","Clarifying understanding","Wasting time"], answer:2, explain:"Clarify understanding." },
+    { q:"Setting realistic goals prevents burnout. Realistic goals help by ___",
+      options:["Overworking","Demotivating","Maintaining sustainability","Ignoring limits"], answer:2, explain:"Sustainable effort." },
+    { q:"Reviewing errors consolidates learning. The passage recommends ___",
+      options:["Skipping analysis","Repeating mistakes","Analyzing wrong answers","Avoiding feedback"], answer:2, explain:"Analyze mistakes." },
+  ],
+  "Cloze Test": [
+    { q:"The athlete’s ___ allowed him to recover quickly.",
+      options:["resilience","negligence","ignorance","arrogance"], answer:0, explain:"Resilience fits recovery." },
+    { q:"She approached the task with ___ attention to detail.",
+      options:["superficial","meticulous","casual","careless"], answer:1, explain:"Meticulous attention." },
+    { q:"The manager ___ the team to finish on time.",
+      options:["deterred","prohibited","motivated","neglected"], answer:2, explain:"Motivated to finish." },
+    { q:"They reached a ___ after hours of discussion.",
+      options:["stalemate","consensus","divergence","chaos"], answer:1, explain:"Consensus." },
+    { q:"He gave a ___ apology for the mistake.",
+      options:["sincere","faint","vague","half-hearted"], answer:0, explain:"Sincere apology." },
+    { q:"The proposal was ___ by the board.",
+      options:["rejected","endorsed","ignored","postponed"], answer:1, explain:"Endorsed." },
+    { q:"The scientist’s ___ led to a groundbreaking discovery.",
+      options:["apathy","curiosity","hostility","anxiety"], answer:1, explain:"Curiosity." },
+    { q:"The new policy aims to ___ corruption.",
+      options:["eradicate","cultivate","celebrate","facilitate"], answer:0, explain:"Eradicate corruption." },
+    { q:"The speech was full of ___ examples.",
+      options:["irrelevant","pertinent","redundant","obscure"], answer:1, explain:"Pertinent examples." },
+    { q:"The teacher ___ the students for their effort.",
+      options:["rebuked","commended","ignored","dismissed"], answer:1, explain:"Commended." },
+  ],
+  "Voice & Speech": [
+    { q:"Change the voice: They will announce the results tomorrow.",
+      options:["The results are announced tomorrow by them.","The results will be announced tomorrow.","They announce the results tomorrow.","The results have been announced tomorrow."],
+      answer:1, explain:"Passive future: 'will be announced tomorrow'." },
+    { q:"Indirect speech: He said, 'I am busy.'",
+      options:["He said that he is busy.","He said that he was busy.","He told that he was busy.","He told he is busy."],
+      answer:1, explain:"Backshift of tense: 'was busy'." },
+    { q:"Voice change: The letter was written by her.",
+      options:["She wrote the letter.","She has written the letter.","She writes the letter.","She is writing the letter."],
+      answer:0, explain:"Active simple past." },
+    { q:"Indirect speech: She said, 'I will call you.'",
+      options:["She said that she calls me.","She said that she will call me.","She said that she would call me.","She told that she would call me."],
+      answer:2, explain:"Backshift: 'would call'." },
+    { q:"Voice change: Someone has stolen my bag.",
+      options:["My bag had been stolen.","My bag has been stolen.","My bag is stolen.","My bag will be stolen."],
+      answer:1, explain:"Passive present perfect." },
+    { q:"Indirect speech: He said, 'Open the window.'",
+      options:["He said to open the window.","He told that open the window.","He ordered me to open the window.","He asked I open the window."],
+      answer:2, explain:"Imperative → 'ordered/asked me to open'." },
+    { q:"Voice change: People speak English all over the world.",
+      options:["English is spoken all over the world.","English was spoken all over the world.","English has been spoken all over the world.","English will be spoken all over the world."],
+      answer:0, explain:"Passive simple present." },
+    { q:"Indirect speech: She said, 'I have finished my work.'",
+      options:["She said that she has finished her work.","She said that she had finished her work.","She told that she had finished her work.","She told that she has finished her work."],
+      answer:1, explain:"Backshift present perfect → past perfect." },
+    { q:"Voice change: They are building a bridge.",
+      options:["A bridge has been built.","A bridge will be built.","A bridge is built.","A bridge is being built."],
+      answer:3, explain:"Passive present continuous." },
+    { q:"Indirect speech: He said, 'I can help you.'",
+      options:["He said that he can help me.","He said that he could help me.","He told that he could help me.","He told that he can help me."],
+      answer:1, explain:"Modal backshift: 'could'." },
+  ],
+};
+
+/* Build flat list for rendering */
+const CHAPTERS = Object.keys(QUESTION_BANK);
+const QUESTIONS = CHAPTERS.flatMap(ch => QUESTION_BANK[ch].map(q => ({...q, chapter: ch})));
+
+/* State */
+let responses = Array(QUESTIONS.length).fill(null);
+let candidate = { name:"", phone:"", email:"", branch:"" };
+let submitted = false;
+
+/* Elements */
+const startBtn = document.getElementById("startBtn");
+const submitBtn = document.getElementById("submitBtn");
+const reviewBtn = document.getElementById("reviewBtn");
+const quizDiv = document.getElementById("quiz");
+const candidateSection = document.getElementById("candidate-section");
+const testSection = document.getElementById("test-section");
+const resultsSection = document.getElementById("results-section");
+const summaryDiv = document.getElementById("summary");
+const chapterBreakdownDiv = document.getElementById("chapterBreakdown");
+const reviewTabsDiv = document.getElementById("reviewTabs");
+const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+const showCertBtn = document.getElementById("showCertBtn");
+const certSection = document.getElementById("certificate");
+const printCertBtn = document.getElementById("printCertBtn");
+const hideCertBtn = document.getElementById("hideCertBtn");
+
+/* Candidate start */
+startBtn.addEventListener("click", () => {
+  const name = document.getElementById("candName").value.trim();
+  const phone = document.getElementById("candPhone").value.trim();
+  const email = document.getElementById("candEmail").value.trim();
+  const branch = document.getElementById("candBranch").value.trim();
+  if (!name) { alert("Please enter your full name."); return; }
+  if (!phone) { alert("Please enter your phone number."); return; }
+  if (!email) { alert("Please enter your email."); return; }
+  candidate = { name, phone, email, branch };
+  candidateSection.style.display = "none";
+  testSection.style.display = "block";
+  renderQuiz();
+});
+
+/* Render quiz grouped by chapter */
+function renderQuiz() {
+  quizDiv.innerHTML = "";
+  let idx = 0;
+  CHAPTERS.forEach(ch => {
+    const title = document.createElement("div");
+    title.className = "chapter-title";
+    title.textContent = `Chapter: ${ch}`;
+    quizDiv.appendChild(title);
+    QUESTION_BANK[ch].forEach((q, localI) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      const qIndex = idx;
+      div.innerHTML = `<div class="qhead">Q${qIndex+1}: ${q.q}</div>`;
+      const opts = document.createElement("div");
+      opts.className = "options";
+      q.options.forEach((opt, j) => {
+        const checked = responses[qIndex] === j ? "checked" : "";
+        opts.innerHTML += `<label><input type="radio" name="q${qIndex}" value="${j}" ${checked}> ${String.fromCharCode(65+j)}. ${opt}</label>`;
+      });
+      div.appendChild(opts);
+      quizDiv.appendChild(div);
+      idx++;
+    });
+  });
+
+  // Hook radio inputs to update responses
+  QUESTIONS.forEach((_, i) => {
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(r => {
+      r.addEventListener("change", (ev) => {
+        responses[i] = parseInt(ev.target.value);
+      });
+    });
+  });
+}
+
+/* Review unanswered */
+reviewBtn.addEventListener("click", () => {
+  const unanswered = responses.map((r, i) => (r === null ? i+1 : null)).filter(Boolean);
+  if (unanswered.length === 0) {
+    alert("All questions answered. You can submit.");
+  } else {
+    alert("Unanswered questions: " + unanswered.join(", "));
+    // Optional: scroll to first unanswered
+    const first = unanswered[0]-1;
+    const el = document.querySelector(`input[name="q${first}"]`);
+    if (el) el.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+});
+
+/* Submit */
+submitBtn.addEventListener("click", () => {
+  if (!confirm("Submit the test? You cannot change answers afterwards.")) return;
+  submitted = true;
+  const { chapterScores, total } = computeScores();
+  showResults(chapterScores, total);
+});
+
+/* Scoring */
+function computeScores() {
+  let totalCorrect=0, totalWrong=0, totalUnanswered=0, totalMarks=0;
+  const chapterScores = {};
+  CHAPTERS.forEach(ch => {
+    const list = QUESTION_BANK[ch];
+    let correct=0, wrong=0, unanswered=0;
+    list.forEach((q, i) => {
+      const globalIndex = chapterGlobalIndex(ch, i);
+      const r = responses[globalIndex];
+      if (r === null) unanswered++;
+      else if (r === q.answer) correct++;
+      else wrong++;
+    });
+    const marks = correct*CORRECT_MARK + wrong*WRONG_MARK + unanswered*UNANSWERED_MARK;
+    chapterScores[ch] = {correct, wrong, unanswered, marks};
+    totalCorrect += correct; totalWrong += wrong; totalUnanswered += unanswered; totalMarks += marks;
+  });
+  return { chapterScores, total: { totalCorrect, totalWrong, totalUnanswered, totalMarks } };
+}
+
+/* Helper: map chapter question to global index */
+function chapterGlobalIndex(ch, localI) {
+  let idx = 0;
+  for (const c of CHAPTERS) {
+    if (c === ch) return idx + localI;
+    idx += QUESTION_BANK[c].length;
+  }
+  return -1;
+}
+
+/* Results UI */
+function showResults(chapterScores, total) {
+  testSection.style.display = "none";
+  resultsSection.style.display = "block";
+
+  summaryDiv.innerHTML = `
+    <div><b>Candidate:</b> ${candidate.name} &nbsp;|&nbsp; <b>Email:</b> ${candidate.email} &nbsp;|&nbsp; <b>Phone:</b> ${candidate.phone} &nbsp;|&nbsp; <b>Branch:</b> ${candidate.branch || "-"}</div>
+    <div><b>Total:</b> Correct ${total.totalCorrect}, Wrong ${total.totalWrong}, Unanswered ${total.totalUnanswered} &nbsp;|&nbsp; <b>Score (CDS):</b> ${total.totalMarks}</div>
+    <div class="note">Scoring: Correct +${CORRECT_MARK}, Wrong ${WRONG_MARK}, Unanswered ${UNANSWERED_MARK}</div>
+  `;
+
+  // Chapter breakdown table
+  const tbl = document.createElement("table");
+  tbl.innerHTML = `
+    <thead><tr><th>Chapter</th><th>Correct</th><th>Wrong</th><th>Unanswered</th><th>Marks</th></tr></thead>
+    <tbody>
+      ${CHAPTERS.map(ch => {
+        const cs = chapterScores[ch];
+        return `<tr><td>${ch}</td><td>${cs.correct}</td><td>${cs.wrong}</td><td>${cs.unanswered}</td><td>${cs.marks}</td></tr>`;
+      }).join("")}
+    </tbody>`;
+  chapterBreakdownDiv.innerHTML = "";
+  chapterBreakdownDiv.appendChild(tbl);
+
+  // Review by chapter (with correct answers and explanations)
+  reviewTabsDiv.innerHTML = "";
+  CHAPTERS.forEach(ch => {
+    const h = document.createElement("div");
+    h.className = "chapter-title";
+    h.textContent = `Review: ${ch}`;
+    reviewTabsDiv.appendChild(h);
+
+    const t = document.createElement("table");
+    t.innerHTML = `
+      <thead><tr><th>#</th><th>Your answer</th><th>Correct answer</th><th>Status</th><th>Explanation</th></tr></thead>
+      <tbody>
+        ${QUESTION_BANK[ch].map((q, i) => {
+          const gi = chapterGlobalIndex(ch, i);
+          const yourIdx = responses[gi];
+          const yourText = (yourIdx === null) ? "-" : `${String.fromCharCode(65+yourIdx)}. ${q.options[yourIdx]}`;
+          const corrIdx = q.answer;
+          const corrText = `${String.fromCharCode(65+corrIdx)}. ${q.options[corrIdx]}`;
+          const status = (yourIdx === null) ? "Unanswered" : (yourIdx === corrIdx ? "Correct" : "Wrong");
+          return `<tr>
+            <td>${i+1}</td>
+            <td>${yourText}</td>
+            <td>${corrText}</td>
+            <td>${status}</td>
+            <td>${q.explain}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>`;
+    reviewTabsDiv.appendChild(t);
+  });
+
+  // CSV download
+  downloadCsvBtn.onclick = () => {
+    const rows = [];
+    const dt = new Date();
+    const dtStr = dt.toISOString().slice(0,16).replace("T"," ");
+    rows.push(["DateTime","Name","Email","Phone","Branch","TotalCorrect","TotalWrong","TotalUnanswered","TotalMarks"]);
+    rows.push([dtStr, candidate.name, candidate.email, candidate.phone, candidate.branch || "", total.totalCorrect, total.totalWrong, total.totalUnanswered, total.totalMarks]);
+    rows.push([]);
+    rows.push(["Chapter","Correct","Wrong","Unanswered","Marks"]);
+    CHAPTERS.forEach(ch => {
+      const cs = chapterScores[ch];
+      rows.push([ch, cs.correct, cs.wrong, cs.unanswered, cs.marks]);
+    });
+    const csv = rows.map(r => r.map(v => String(v).replace(/"/g,'""')).join(",")).join("\n");
+    const blob = new Blob([csv], {type:"text/csv"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `CDS_English_Results_${candidate.name.replace(/\s+/g,'_')}.csv`;
+    a.click();
+  };
+
+  // Certificate generate
+  showCertBtn.onclick = () => {
+    document.getElementById("certName").textContent = candidate.name;
+    document.getElementById("certEmail").textContent = candidate.email;
+    document.getElementById("certPhone").textContent = candidate.phone;
+    document.getElementById("certBranch").textContent = candidate.branch || "-";
+    const dt = new Date();
+    const dStr = dt.toLocaleDateString() + " " + dt.toLocaleTimeString().slice(0,5);
+    document.getElementById("certDate").textContent = dStr;
+    document.getElementById("certScore").textContent = `${total.totalMarks} (Correct +${CORRECT_MARK}, Wrong ${WRONG_MARK}, Unanswered ${UNANSWERED_MARK})`;
+    document.getElementById("certCwu").textContent = `${total.totalCorrect} / ${total.totalWrong} / ${total.totalUnanswered}`;
+    resultsSection.style.display = "none";
+    certSection.style.display = "block";
+  };
+
+  printCertBtn.onclick = () => {
+    window.print();
+  };
+  hideCertBtn.onclick = () => {
+    certSection.style.display = "none";
+    resultsSection.style.display = "block";
+  };
+}
+</script>
+</body>
+</html>
